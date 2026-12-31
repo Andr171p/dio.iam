@@ -1,13 +1,18 @@
-from typing import Literal
-
 from enum import StrEnum
 
-type GrantType = Literal["authorization_code", "client_credentials", "refresh_token"]
+
+class GrantType(StrEnum):
+    AUTHORIZATION_CODE = "authorization_code"
+    REFRESH_TOKEN = "refresh_token"
+    CLIENT_CREDENTIALS = "client_credentials"
+
+
+class ClientKind(StrEnum):
+    PUBLIC = "public"
+    CONFIDENTIAL = "confidential"
 
 
 class ClientAuthMethod(StrEnum):
     NONE = "none"
     CLIENT_SECRET_BASIC = "client_secret_basic"
-
-
-__all__ = ["ClientAuthMethod", "GrantType"]
+    PRIVATE_KEY_JWT = "private_key_jwt"

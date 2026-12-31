@@ -1,25 +1,35 @@
-from typing import Annotated, Self
+from typing import Self
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
-from typing_extensions import Doc
+from ddf.domain.exceptions import InvariantViolationError
 
 
 @dataclass(frozen=True, slots=True)
 class SessionLifetime:
-    """Время жизни SSO сессии."""
+    """Активность продлевает только срок бездействия."""
 
     last_seen_at: datetime
-    expires_at: Annotated[datetime, Doc("Абсолютное истечение сессии")]
-    idle_expires_at: Annotated[datetime, Doc("Момент когда сессия исчезнет из-за отсутствия активности")]
+    expires_at: datetime
+    idle_expires_at: datetime
 
-    def is_expired(self, now: datetime) -> bool:
-        return now >= self.expires_at or now >= self.idle_expires_at
+    def __post_init__(self) -> None:
+        if any(ttl.utcoffset() is None for ttl in (self.last_seen_at, self.expires_at, self.idle_expires_at)):
+            raise InvariantViolationError("Session timestamps must include a time zone.")
+
+        if not self.last_seen_at < self.idle_expires_at <= self.expires_at:
+            raise InvariantViolationError("Invalid session lifetime.")
+
+    def active(self, now: datetime) -> bool:
+        return self.last_seen_at <= now < self.idle_expires_at
 
     def touch(self, now: datetime, idle_timeout: timedelta) -> Self:
-        return SessionLifetime(
+        if not self.active(now):
+            raise InvariantViolationError("Cannot extend an inactive session.")
+
+        return replace(
+            self,
             last_seen_at=now,
-            expires_at=self.expires_at,
             idle_expires_at=min(self.expires_at, now + idle_timeout),
         )
