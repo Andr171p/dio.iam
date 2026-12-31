@@ -7,10 +7,11 @@
 использовать для защиты приложений.
 
 - [Карта документации](docs/README.md)
-- [Границы контекстов](docs/architecture/overview.md)
+- [Границы контекстов](docs/architecture/README.md)
+- [IAM · от входа до выдачи доступа](docs/architecture/iam/flow.md)
 - [Структура и правила разработки](docs/development/layout.md)
 - [Локальный запуск и тесты](docs/development/getting-started.md)
-- [План перехода с Desk](docs/architecture/migration.md)
+- [План перехода с Desk](docs/architecture/platform/migration.md)
 
 | Путь | Назначение |
 |---|---|

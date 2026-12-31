@@ -2,7 +2,7 @@ import unittest
 from dataclasses import replace
 from uuid import uuid4
 
-from dios_iam import Bot, Member, Service, User
+from dioauth import Bot, Member, Service, User
 
 
 class AuthTests(unittest.TestCase):
