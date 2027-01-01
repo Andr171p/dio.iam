@@ -19,6 +19,7 @@ def create_session(
     idle_timeout: timedelta,
 ) -> Session:
     """Создаёт сессию после успешного выполнения политики входа."""
+
     if (
         attempt.intent != LoginIntent.SIGN_IN
         or attempt.user_id is None
@@ -26,6 +27,7 @@ def create_session(
         or not attempt.created_at <= now < attempt.expires_at
     ):
         raise InvariantViolationError("A completed sign-in is required.")
+
     session = Session(
         user_id=attempt.user_id,
         secret_hash=secret_hash,
